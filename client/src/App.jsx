@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import ProfilePage from './pages/ProfilePage'
-import bgImage from './assets/bgImage.svg'
+
 import { Toaster } from 'react-hot-toast'
 import { AuthContext } from '../context/AuthContext'
 const App = () => {
@@ -11,7 +11,7 @@ const App = () => {
   const {authUser}=useContext(AuthContext);
 
   return (
-  <div className="bg-no-repeat bg-cover min-h-screen" style={{ backgroundImage: `url(${bgImage})` }}>
+  <div className="bg-[url('/bgImage.svg')] bg-no-repeat bg-cover min-h-screen">
 <Toaster/>
       <Routes>
 
