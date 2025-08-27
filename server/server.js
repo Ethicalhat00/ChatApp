@@ -6,62 +6,55 @@ import connectDB from './lib/db.js'
 import userRouter from './routes/userRoutes.js'
 import messageRouter from './routes/messageRoutes.js'
 import { Server } from 'socket.io'
-// crate a app and http server 
-const app=express();
-const server=http.createServer(app);
 
+// create express app + http server
+const app = express();
+const server = http.createServer(app);
 
-// initilize socket.io server
-export const io=new Server(server,{
-    cors:{origin:"*"}
+// init socket.io server
+export const io = new Server(server, {
+  cors: { origin: "*" },
 });
 
 // store online users
-export const userSocketMap={};   //{userID:Socketid}
+export const userSocketMap = {}; // { userID: socketId }
 
 // socket connection handler
-io.on("connection",(socket)=>{
-    const userId=socket.handshake.query.userId;
-    console.log("User Connected",userId);
+io.on("connection", (socket) => {
+  const userId = socket.handshake.query.userId;
+  console.log("User Connected:", userId);
 
-    if(userId) userSocketMap[userId]=socket.id;
+  if (userId) userSocketMap[userId] = socket.id;
 
-    // emit online users to all connected
-    io.emit("getOnlineUsers",Object.keys(userSocketMap));
-    socket.on("disconnect",()=>{
-        console.log("User disconnected",userId);
-        delete userSocketMap[userId];
-        io.emit("getOnlineUsers",Object.keys(userSocketMap));
-        
-    })
-    
-})
+  // emit online users to all connected clients
+  io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
-
-
-
-// middlewarees
-app.use(express.json({limit:"4mb"}))
-app.use(cors())
-
-
-// routes setup
-app.use('/api/status',(req,res)=>{
-    res.send("Server is Live")
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", userId);
+    delete userSocketMap[userId];
+    io.emit("getOnlineUsers", Object.keys(userSocketMap));
+  });
 });
-app.use("/api/auth",userRouter)
-app.use("/api/messages",messageRouter);
+
+// middlewares
+app.use(express.json({ limit: "4mb" }));
+app.use(cors());
+
+// routes
+app.use('/api/status', (req, res) => {
+  res.send("✅ Server is Live");
+});
+app.use("/api/auth", userRouter);
+app.use("/api/messages", messageRouter);
 
 // connect to mongodb
-await connectDB()
+await connectDB();
 
-if(process.env.NODE_ENV!=="production"){
-const PORT=process.env.PORT || 5000
-server.listen(PORT,()=>console.log("Server is running on PORT: ",PORT)
-)
-}
+// always listen on PORT (for Render/Vercel)
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, () => {
+  console.log("🚀 Server is running on PORT:", PORT);
+});
 
-
-// export server for vercel
+// export for Vercel
 export default server;
-
